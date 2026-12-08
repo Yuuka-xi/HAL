@@ -9,6 +9,8 @@ var tween: Tween
 @onready var target: Control = get_parent()
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		return
 	original_scale = target.scale
 	original_position = target.position
 	target.mouse_entered.connect(_animate.bind(true))

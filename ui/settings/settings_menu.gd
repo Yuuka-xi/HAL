@@ -14,6 +14,8 @@ func _ready() -> void:
 	$Backdrop.hide()
 	if OS.has_feature("android"):
 		display_size.text = "横屏 · 等比适配"
+		for label in [$Backdrop/Panel/Layout/DisplayLabel, display_size, $Backdrop/Panel/Layout/MasterLabel, $Backdrop/Panel/Layout/MusicLabel, $Backdrop/Panel/Layout/SFXLabel, $Backdrop/Panel/Layout/ReturnToTitle]:
+			label.add_theme_font_size_override("font_size", 44)
 		$Backdrop/Panel/Layout/DisplayMode/DisplayPrevious.hide()
 		$Backdrop/Panel/Layout/DisplayMode/DisplayNext.hide()
 	else:
@@ -27,6 +29,10 @@ func _ready() -> void:
 	_connect_navigation.call_deferred()
 
 func _connect_navigation() -> void:
+	if OS.has_feature("android"):
+		for button in [$Open, WorkLog.get_node("Open"), Attributes.get_node("Open"), Memory.get_node("Open")]:
+			button.position.x *= 1.27
+			button.scale *= 1.27
 	for page in [$Backdrop, WorkLog.get_node("Screen"), Attributes.get_node("Screen"), Memory.get_node("Screen")]:
 		page.visibility_changed.connect(refresh_navigation)
 	GameState.campaign_changed.connect(refresh_navigation)

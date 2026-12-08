@@ -10,7 +10,11 @@ var session := 0
 @onready var medicine_target: Area2D = $Elliot/MedicineTarget
 
 func _ready() -> void:
+	Inventory.position_room_arrows($Navigation/Right)
 	super._ready()
+	if OS.has_feature("android"):
+		$thermometer/thermometer.scale *= 1.35
+		$thermometer/Area2D/CollisionShape2D.scale *= 1.35
 	session = SaveManager.session_id
 	# 首次开场在右侧；返回卧室从门和镜子所在的左侧进入。
 	on_right = not GameState.get_flag("chapter6_started")

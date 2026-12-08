@@ -39,7 +39,7 @@ func _sync_buttons() -> void:
 		var button := Button.new()
 		button.text = dimensions[id]
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.add_theme_font_size_override("font_size", 40)
+		button.add_theme_font_size_override("font_size", 54 if OS.has_feature("android") else 40)
 		var color := Color("fac1be") if id == "emotion" else Color("d7c6a9")
 		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 			button.add_theme_color_override(state, color)
@@ -68,8 +68,10 @@ func refresh() -> void:
 		points.append(_attribute_point(id, direction))
 		var button: Button = buttons[id]
 		button.size = Vector2(230, 50)
+		if OS.has_feature("android"):
+			button.size = Vector2(300, 86)
 		if dimensions.size() == 4:
-			button.position = positions[id]
+			button.position = positions[id] + (Vector2(230, 50) - button.size) / 2
 		else:
 			# 沿轴线量到文字边缘，避免横向较宽的文字离圆圈更近。
 			var text_size := button.get_theme_font("font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size"))

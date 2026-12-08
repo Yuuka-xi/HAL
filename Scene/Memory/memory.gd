@@ -14,6 +14,9 @@ var required_animation := ""
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		%Recordings.theme = %Recordings.theme.duplicate()
+		%Recordings.theme.default_font_size = 36
 	screen.hide()
 	_stop_playback()
 	$Open.pressed.connect(open)
@@ -78,6 +81,8 @@ func _refresh() -> void:
 		var button := Button.new()
 		button.text = memories[animation]
 		button.custom_minimum_size.y = 84
+		if OS.has_feature("android"):
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.pressed.connect(_play.bind(animation))
 		%Recordings.add_child(button)
 

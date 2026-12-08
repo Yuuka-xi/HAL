@@ -32,6 +32,19 @@ var keyword_effect = preload("res://Dialogue/DialogueBallon/keyword_effect.gd").
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		screen.theme = screen.theme.duplicate()
+		screen.theme.default_font_size = 44
+		$Screen/Keywords.offset_right += 104
+		$Screen/Right.offset_left += 104
+		$Screen/Keywords/Layout/Title.add_theme_font_size_override("font_size", 44)
+		%Notice.add_theme_font_size_override("normal_font_size", 34)
+		for field in [%AnswerInput, %Query]:
+			field.add_theme_font_size_override("font_size", 40)
+			field.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			var margin: MarginContainer = field.get_parent().get_parent()
+			margin.add_theme_constant_override("margin_left", 48)
+			margin.add_theme_constant_override("margin_right", 38)
 	keyword_effect.highlight_color = Color("53584c")
 	keyword_effect.label = %Result
 	%Result.install_effect(keyword_effect)
@@ -187,7 +200,9 @@ func _refresh_keywords() -> void:
 			if not reads.get(id, false) or id in unread_ids:
 				for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 					button.add_theme_color_override(color_name, Color("ba0d0d"))
-			button.custom_minimum_size.y = 54
+			button.custom_minimum_size.y = 84 if OS.has_feature("android") else 54
+			if OS.has_feature("android"):
+				button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			button.pressed.connect(_select.bind(id))
 			%KeywordList.add_child(button)
 

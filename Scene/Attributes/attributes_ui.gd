@@ -12,6 +12,13 @@ var preview_dimension := ""
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		%Chart.position.y -= 32
+		%Thought.add_theme_font_size_override("font_size", 54)
+		%Thought.offset_left = -840
+		%Thought.offset_right = 840
+		%Thought.offset_top = -198
+		%Thought.offset_bottom = -58
 	screen.hide()
 	$Open.pressed.connect(open)
 	%Close.pressed.connect(close)

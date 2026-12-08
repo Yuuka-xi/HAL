@@ -11,6 +11,12 @@ var last_email_reached := false
 
 func _ready() -> void:
 	layer = 35
+	if OS.has_feature("android"):
+		for letter in $EmailPage.get_children():
+			if letter is RichTextLabel:
+				letter.add_theme_font_size_override("normal_font_size", 40)
+		for button in [$EmailPage/left, $EmailPage/right, $BackButton]:
+			button.scale *= 1.25
 	var blocker := Control.new()
 	blocker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(blocker)

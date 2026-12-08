@@ -14,6 +14,7 @@ var awaiting_mirror_click := false
 signal mirror_clicked
 
 func _ready() -> void:
+	Inventory.position_room_arrows(right_arrow)
 	camera.position = left_camera_position
 	camera.zoom = Vector2.ONE
 	setup_room()

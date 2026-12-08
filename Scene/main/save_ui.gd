@@ -7,6 +7,10 @@ signal slot_selected(slot: int)
 @onready var clear_buttons: Array[Button] = [%Clear1, %Clear2, %Clear3]
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		theme = theme.duplicate()
+		theme.default_font_size = 52
+		%Status.add_theme_font_size_override("font_size", 32)
 	%Back.pressed.connect(func(): back_requested.emit())
 	for index in slots.size():
 		slots[index].pressed.connect(func(): slot_selected.emit(index + 1))

@@ -22,6 +22,11 @@ var busy := false
 
 
 func _ready() -> void:
+	if OS.has_feature("android"):
+		%Dock.pivot_offset = Vector2(%Dock.size.x, 0)
+		%Dock.scale = Vector2.ONE * 1.3
+		%ItemName.add_theme_font_size_override("font_size", 40)
+		%ItemName.add_theme_constant_override("outline_size", 4)
 	%Toggle.pressed.connect(_toggle)
 	for index in slots.size():
 		slots[index].pressed.connect(_select.bind(index))
@@ -55,12 +60,12 @@ func collect_item(id: String, screen_position: Vector2) -> void:
 	copy.texture = item_icons[id]
 	copy.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	copy.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	copy.size = Vector2(80, 80)
+	copy.size = Vector2(80, 80) * %Dock.scale
 	copy.position = screen_position - copy.size / 2
 	copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(copy)
 	var tween := create_tween().set_parallel(true)
-	tween.tween_property(copy, "position", %Toggle.get_global_rect().get_center() - Vector2(10, 10), 0.5)
+	tween.tween_property(copy, "position", %Toggle.get_global_rect().get_center() - copy.size * 0.125, 0.5)
 	tween.tween_property(copy, "scale", Vector2(0.25, 0.25), 0.5)
 	await tween.finished
 	copy.queue_free()
@@ -77,6 +82,12 @@ func get_item_name(id: String) -> String:
 func set_navigation(enabled: bool) -> void:
 	navigation_enabled = enabled
 	_refresh()
+
+func position_room_arrows(right_arrow: Control) -> void:
+	if OS.has_feature("android"):
+		var drawer_bottom: float = $Dock/DrawerClip.get_global_rect().end.y
+		var arrows := right_arrow.get_canvas_layer_node()
+		arrows.offset.y = maxf(0.0, drawer_bottom + 32.0 - right_arrow.get_global_rect().position.y)
 
 func reset() -> void:
 	if slide != null:
@@ -112,6 +123,8 @@ func _select(index: int) -> void:
 	var id: String = GameState.campaign.get("items", [])[index]
 	selected_item = "" if selected_item == id else id
 	_refresh()
+	if OS.has_feature("android") and selected_item == id:
+		_show_item_name(index)
 
 func _refresh() -> void:
 	%Dock.visible = navigation_enabled and GameState.get_flag("inventory_enabled")
@@ -173,7 +186,8 @@ func _start_drag(index: int, position: Vector2) -> void:
 	%DragItem.icon = item_icons.get(dragged_item)
 	%DragItem.text = get_item_name(dragged_item) if %DragItem.icon == null else ""
 	%DragItem.size = slots[index].size
-	%DragItem.scale = Vector2.ONE
+	%DragItem.pivot_offset = %DragItem.size / 2
+	%DragItem.scale = slots[index].get_global_transform().get_scale()
 	%DragItem.position = position - %DragItem.size / 2
 	%DragItem.show()
 	_refresh()
@@ -220,10 +234,10 @@ func _drop(position: Vector2) -> void:
 	_return_item()
 
 func _return_item() -> void:
-	var destination: Vector2 = slots[drag_slot].get_global_rect().get_center() - %DragItem.size * 0.175
+	var destination: Vector2 = slots[drag_slot].get_global_rect().get_center() - %DragItem.pivot_offset
 	return_tween = create_tween().set_parallel(true)
 	return_tween.tween_property(%DragItem, "position", destination, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	return_tween.tween_property(%DragItem, "scale", Vector2(0.35, 0.35), 0.35)
+	return_tween.tween_property(%DragItem, "scale", %DragItem.scale * 0.35, 0.35)
 	return_tween.chain().tween_callback(_finish_drag)
 
 func _finish_drag() -> void:

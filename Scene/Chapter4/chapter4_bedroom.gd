@@ -8,6 +8,7 @@ var moving := false
 var flow: Node
 
 func _ready() -> void:
+	Inventory.position_room_arrows($Navigation/Right)
 	await get_tree().process_frame
 	flow = Flow.obtain(get_tree())
 	$Camera2D.position = Vector2(960, 542)

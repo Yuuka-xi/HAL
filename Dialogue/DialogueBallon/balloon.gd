@@ -15,6 +15,11 @@ var keyword_effect = preload("res://Dialogue/DialogueBallon/keyword_effect.gd").
 
 func _ready() -> void:
 	add_to_group("dialogue_balloon")
+	if OS.has_feature("android"):
+		subtitle.add_theme_font_size_override("normal_font_size", 52)
+		subtitle.add_theme_constant_override("outline_size", 4)
+		subtitle.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+		subtitle.offset_bottom = -68
 	keyword_effect.label = subtitle
 	subtitle.install_effect(keyword_effect)
 
@@ -55,6 +60,8 @@ func next(title: String) -> void:
 		display_line.inline_mutations.append([keyword_effect.shift_index(mutation[0], dialogue_line.text, prefix), mutation[1]])
 	subtitle.dialogue_line = display_line
 	subtitle.type_out()
+	if OS.has_feature("android"):
+		subtitle.offset_top = subtitle.offset_bottom - maxf(70, subtitle.get_content_height() + 8)
 	await subtitle.finished_typing
 	if not dialogue_line.time.is_empty():
 		var duration := dialogue_line.text.length() * 0.03 if dialogue_line.time == "auto" else dialogue_line.time.to_float()

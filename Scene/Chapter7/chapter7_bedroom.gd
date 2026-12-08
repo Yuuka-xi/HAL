@@ -13,6 +13,7 @@ var ending := false
 var session := 0
 
 func _ready() -> void:
+	Inventory.position_room_arrows($Navigation/Right)
 	session = SaveManager.session_id
 	AudioManager.play_music(preload("res://Asset/audio/music/WAV_Why_Did_You_Leave.wav"))
 	if GameState.campaign.get("current_level", "") != "chapter7":
