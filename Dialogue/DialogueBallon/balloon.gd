@@ -72,6 +72,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if SettingsMenu.is_open() or WorkLog.screen.visible or Attributes.screen.visible or Memory.screen.visible:
 		return
 	var clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed
+	if clicked and not get_viewport().get_visible_rect().has_point(event.position):
+		return
 	if clicked or event.is_action_pressed(next_action) and not event.is_echo():
 		get_viewport().set_input_as_handled()
 		if subtitle.is_typing:

@@ -26,6 +26,11 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	SettingsMenu.set_navigation_hidden(false)
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android") and not loading:
+		if $SaveUI.visible:
+			_show_title()
+
 func _show_title() -> void:
 	$TitleUI.show()
 	$SaveUI.hide()

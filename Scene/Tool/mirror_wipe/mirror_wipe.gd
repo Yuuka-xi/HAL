@@ -61,17 +61,18 @@ func _input(event: InputEvent) -> void:
 		pressed = event.pressed
 		previous = Vector2(-1, -1)
 		if pressed:
-			wipe_at(get_local_mouse_position())
+			wipe_at(make_input_local(event).position)
 		else:
 			$wipe.stop()
 	elif event is InputEventMouseMotion and pressed:
-		if get_mirror_rect().has_point(get_local_mouse_position()) and not event.relative.is_zero_approx():
+		var point: Vector2 = make_input_local(event).position
+		if get_mirror_rect().has_point(point) and not event.relative.is_zero_approx():
 			sound_remaining = 0.1
 			if not $wipe.playing:
 				$wipe.play()
 		else:
 			$wipe.stop()
-		wipe_at(get_local_mouse_position())
+		wipe_at(point)
 	if event is InputEventMouseButton or event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()
 

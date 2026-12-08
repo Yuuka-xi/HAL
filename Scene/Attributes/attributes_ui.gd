@@ -5,6 +5,7 @@ signal response_selected(response: DialogueResponse)
 @onready var screen: Control = %Screen
 var choices: Dictionary = {}
 var choosing := false
+var preview_dimension := ""
 
 @onready var open_attribute_page: AudioStreamPlayer = $open_attribute_page
 @onready var select_attribute: AudioStreamPlayer = $select_attribute
@@ -14,7 +15,8 @@ func _ready() -> void:
 	screen.hide()
 	$Open.pressed.connect(open)
 	%Close.pressed.connect(close)
-	%Chart.dimension_hovered.connect(_hover_dimension)
+	if not OS.has_feature("android"):
+		%Chart.dimension_hovered.connect(_hover_dimension)
 	%Chart.dimension_selected.connect(_select_dimension)
 	GameState.campaign_changed.connect(_refresh)
 	_refresh()
@@ -65,6 +67,9 @@ func choose(responses: Array) -> DialogueResponse:
 				choices[id] = response
 	_clear_thoughts()
 	%Close.hide()
+	preview_dimension = ""
+	if OS.has_feature("android"):
+		%Thought.text = "点选维度查看思考，再点同一维度确认。"
 	_show()
 	var response: DialogueResponse = await response_selected
 	choosing = false
@@ -81,6 +86,10 @@ func _clear_thoughts() -> void:
 	%Thought.text = ""
 
 func _select_dimension(id: String) -> void:
+	if OS.has_feature("android") and choosing and choices.has(id) and preview_dimension != id:
+		preview_dimension = id
+		_hover_dimension(id)
+		return
 	select_attribute.play()
 	if choices.has(id) and choices[id].is_allowed:
 		response_selected.emit(choices[id])

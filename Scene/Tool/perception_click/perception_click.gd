@@ -30,7 +30,7 @@ func _input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 		# 重叠区域交给指定物体，避免依赖物理拾取顺序。
 		if priority_area != null and priority_area.input_pickable and priority_area.is_visible_in_tree():
 			var query := PhysicsPointQueryParameters2D.new()
-			query.position = get_global_mouse_position()
+			query.position = get_canvas_transform().affine_inverse() * event.position
 			query.collide_with_areas = true
 			query.collide_with_bodies = false
 			query.collision_mask = priority_area.collision_layer

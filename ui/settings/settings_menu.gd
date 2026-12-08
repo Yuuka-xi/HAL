@@ -12,7 +12,12 @@ var navigation_hidden := false
 
 func _ready() -> void:
 	$Backdrop.hide()
-	_on_display_size_selected(2)
+	if OS.has_feature("android"):
+		display_size.text = "横屏 · 等比适配"
+		$Backdrop/Panel/Layout/DisplayMode/DisplayPrevious.hide()
+		$Backdrop/Panel/Layout/DisplayMode/DisplayNext.hide()
+	else:
+		_on_display_size_selected(2)
 	$Backdrop/Panel/Layout/DisplayMode/DisplayPrevious.pressed.connect(_cycle_display_size.bind(-1))
 	$Backdrop/Panel/Layout/DisplayMode/DisplayNext.pressed.connect(_cycle_display_size.bind(1))
 	$Backdrop/Panel/Layout/Master.value = AudioManager.get_bus_volume(&"Master")
@@ -55,6 +60,13 @@ func open() -> void:
 
 func close() -> void:
 	$Backdrop.hide()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and OS.has_feature("android") and not interaction_locked:
+		if is_open():
+			close()
+		elif not navigation_hidden:
+			open()
 
 func _return_to_title() -> void:
 	close()

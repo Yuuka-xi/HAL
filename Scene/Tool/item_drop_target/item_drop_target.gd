@@ -10,7 +10,7 @@ extends Area2D
 func _ready() -> void:
 	add_to_group("item_drop_target")
 
-func accepts_item(id: String) -> bool:
+func accepts_item(id: String, _viewport_position: Vector2) -> bool:
 	return id == accepted_item and input_pickable and is_visible_in_tree()
 
 func use_item() -> void:

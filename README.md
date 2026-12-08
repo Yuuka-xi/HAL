@@ -80,6 +80,12 @@ One debugging case involved overlapping subtitles after rapid clicks. Dialogue M
 3. Import the root `project.godot` file into Godot.
 4. Press **F5** to run the project from its main scene.
 
+### Android
+
+The Android build uses a landscape 1920 × 1080 game area. Wider screens have side bars and taller screens have top and bottom bars. Tap to interact, drag inventory items onto objects, and swipe to wipe the mirror. In an attribute choice, tap a dimension to read the thought and tap it again to confirm.
+
+To build an APK, install the Godot 4.7 Android export template and configure the Android SDK and JDK in the editor. Select the **Android** export preset. A release export also needs a signing keystore. Keep the same key for subsequent updates.
+
 ## Project Status
 
 A complete, playable version is available. Development continues with further improvements and polish.
@@ -87,4 +93,4 @@ A complete, playable version is available. Development continues with further im
 ### Current Limitations
 
 - The game is currently available in **Chinese only**. English and other localizations have not been implemented.
-- The supported platform is **Windows PC**. Mobile and other platforms are not currently supported.
+- This branch supports Windows PC and Android.

@@ -143,7 +143,7 @@ func _slot_input(event: InputEvent, index: int) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		pending_slot = index
-		mouse_down = get_viewport().get_mouse_position()
+		mouse_down = slots[index].get_global_transform_with_canvas() * event.position
 
 # 按下后移动一小段距离才开始拖拽，普通点击仍然用于选中物品。
 func _input(event: InputEvent) -> void:
@@ -154,7 +154,10 @@ func _input(event: InputEvent) -> void:
 			%DragItem.position = event.position - %DragItem.size / 2
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
 			dragging = false
-			_drop(event.position)
+			if event.canceled or not get_viewport().get_visible_rect().has_point(event.position):
+				_return_item()
+			else:
+				_drop(event.position)
 	if busy and (event is InputEventMouseMotion or event is InputEventMouseButton):
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
@@ -182,7 +185,7 @@ func _find_target(position: Vector2) -> Area2D:
 	point.collide_with_bodies = false
 	for hit in get_viewport().world_2d.direct_space_state.intersect_point(point):
 		var area = hit.collider
-		if area.is_in_group("item_drop_target") and area.accepts_item(dragged_item):
+		if area.is_in_group("item_drop_target") and area.accepts_item(dragged_item, position):
 			return area
 	return null
 
@@ -190,7 +193,9 @@ func _drop(position: Vector2) -> void:
 	var session := SaveManager.session_id
 	var items: Array = GameState.campaign.get("items", [])
 	for index in items.size():
-		if index == drag_slot or not slots[index].get_global_rect().has_point(position):
+		var slot: Control = slots[index]
+		var local_point := slot.get_global_transform_with_canvas().affine_inverse() * position
+		if index == drag_slot or not Rect2(Vector2.ZERO, slot.size).has_point(local_point):
 			continue
 		var ids: Array = [dragged_item, items[index]]
 		ids.sort()
@@ -227,3 +232,10 @@ func _finish_drag() -> void:
 	dragged_item = ""
 	busy = false
 	_refresh()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		pending_slot = -1
+		if dragging:
+			dragging = false
+			_finish_drag()
