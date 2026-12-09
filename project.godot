@@ -21,6 +21,7 @@ config/icon="res://Asset/icon.png"
 [autoload]
 
 GameState="*res://autoload/game_state.gd"
+PlayerStorage="*res://autoload/player_storage.gd"
 AudioManager="*res://autoload/audio_manager.gd"
 SaveManager="*res://autoload/save_manager.gd"
 DialogueManager="*uid://c3rodes2l3gxb"

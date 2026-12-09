@@ -22,9 +22,9 @@ func _ready() -> void:
 		_on_display_size_selected(2)
 	$Backdrop/Panel/Layout/DisplayMode/DisplayPrevious.pressed.connect(_cycle_display_size.bind(-1))
 	$Backdrop/Panel/Layout/DisplayMode/DisplayNext.pressed.connect(_cycle_display_size.bind(1))
-	$Backdrop/Panel/Layout/Master.value = AudioManager.get_bus_volume(&"Master")
-	$Backdrop/Panel/Layout/Music.value = AudioManager.get_bus_volume(&"Music")
-	$Backdrop/Panel/Layout/SFX.value = AudioManager.get_bus_volume(&"SFX")
+	$Backdrop/Panel/Layout/Master.set_value_no_signal(AudioManager.get_bus_volume(&"Master"))
+	$Backdrop/Panel/Layout/Music.set_value_no_signal(AudioManager.get_bus_volume(&"Music"))
+	$Backdrop/Panel/Layout/SFX.set_value_no_signal(AudioManager.get_bus_volume(&"SFX"))
 	$Backdrop/Panel/Layout/ReturnToTitle.pressed.connect(_return_to_title)
 	_connect_navigation.call_deferred()
 

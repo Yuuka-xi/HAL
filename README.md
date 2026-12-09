@@ -84,7 +84,7 @@ One debugging case involved overlapping subtitles after rapid clicks. Dialogue M
 
 The Android build uses a landscape 1920 × 1080 game area. Wider screens have side bars and taller screens have top and bottom bars. Tap to interact, drag inventory items onto objects, and swipe to wipe the mirror. In an attribute choice, tap a dimension to read the thought and tap it again to confirm.
 
-To build an APK, install the Godot 4.7 Android export template and configure the Android SDK and JDK in the editor. Select the **Android** export preset. A release export also needs a signing keystore. Keep the same key for subsequent updates.
+To build an APK, use Godot 4.7.2 and its matching Android export templates. This patch release includes the picture-in-picture crash fix needed for TapPlay. Configure the Android SDK and JDK in the editor and select the **Android** export preset. A release export also needs a signing keystore. Keep the same key for subsequent updates.
 
 ## Project Status
 

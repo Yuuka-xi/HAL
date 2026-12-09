@@ -22,7 +22,7 @@ func refresh() -> void:
 	for index in slots.size():
 		var metadata := SaveManager.get_save_metadata(index + 1)
 		slots[index].text = "空存档位" if metadata.is_empty() else "存档%d\n%s" % [index + 1, SaveManager.format_seconds(metadata.play_time_seconds)]
-		clear_buttons[index].disabled = not FileAccess.file_exists(SaveManager._path_for_slot(index + 1))
+		clear_buttons[index].disabled = not SaveManager.has_save(index + 1)
 
 func _clear_slot(slot: int) -> void:
 	var error := SaveManager.delete_save(slot)
@@ -34,7 +34,7 @@ func set_busy(value: bool) -> void:
 	for button in slots:
 		button.disabled = value
 	for index in clear_buttons.size():
-		clear_buttons[index].disabled = value or not FileAccess.file_exists(SaveManager._path_for_slot(index + 1))
+		clear_buttons[index].disabled = value or not SaveManager.has_save(index + 1)
 	%Back.disabled = value
 
 func show_error(error: Error) -> void:

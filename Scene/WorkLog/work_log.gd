@@ -38,6 +38,9 @@ func _ready() -> void:
 		$Screen/Keywords.offset_right += 104
 		$Screen/Right.offset_left += 104
 		$Screen/Keywords/Layout/Title.add_theme_font_size_override("font_size", 44)
+		var scroll: ScrollContainer = $Screen/Keywords/Layout/Scroll
+		scroll.scroll_deadzone = 14
+		scroll.get_v_scroll_bar().custom_minimum_size.x = 26
 		%Notice.add_theme_font_size_override("normal_font_size", 34)
 		for field in [%AnswerInput, %Query]:
 			field.add_theme_font_size_override("font_size", 40)
@@ -202,6 +205,8 @@ func _refresh_keywords() -> void:
 					button.add_theme_color_override(color_name, Color("ba0d0d"))
 			button.custom_minimum_size.y = 84 if OS.has_feature("android") else 54
 			if OS.has_feature("android"):
+				# 让列表接收从词条上开始的拖动，滚动开始时由 Godot 取消按钮点选。
+				button.mouse_filter = Control.MOUSE_FILTER_PASS
 				button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			button.pressed.connect(_select.bind(id))
 			%KeywordList.add_child(button)

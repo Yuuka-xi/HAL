@@ -67,7 +67,7 @@ func start_slot(slot: int) -> Error:
 	track_play_time = false
 	current_slot = slot
 	session_id += 1
-	if FileAccess.file_exists(_path_for_slot(slot)):
+	if has_save(slot):
 		var error := load_game(slot)
 		if error != OK:
 			return error
@@ -92,12 +92,9 @@ func return_to_menu() -> void:
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 func save_game(slot: int = current_slot) -> Error:
-	DirAccess.make_dir_recursive_absolute(SAVE_DIRECTORY)
-	var file := FileAccess.open(_path_for_slot(slot), FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(GameState.snapshot()))
-	file.close()
+	var error := PlayerStorage.write_text(_path_for_slot(slot), JSON.stringify(GameState.snapshot()))
+	if error != OK:
+		return error
 	save_completed.emit(slot)
 	return OK
 
@@ -111,18 +108,17 @@ func load_game(slot: int = current_slot) -> Error:
 	return OK
 
 func get_save_metadata(slot: int) -> Dictionary:
-	if not FileAccess.file_exists(_path_for_slot(slot)):
+	var text := PlayerStorage.read_text(_path_for_slot(slot))
+	if text.is_empty():
 		return {}
-	var file := FileAccess.open(_path_for_slot(slot), FileAccess.READ)
-	if file == null:
-		return {}
-	var data = JSON.parse_string(file.get_as_text())
+	var data = JSON.parse_string(text)
 	return data if data is Dictionary else {}
 
 func delete_save(slot: int) -> Error:
-	if not FileAccess.file_exists(_path_for_slot(slot)):
-		return OK
-	return DirAccess.remove_absolute(_path_for_slot(slot))
+	return PlayerStorage.erase(_path_for_slot(slot))
+
+func has_save(slot: int) -> bool:
+	return PlayerStorage.exists(_path_for_slot(slot))
 
 func format_seconds(seconds: float) -> String:
 	var total := int(seconds)

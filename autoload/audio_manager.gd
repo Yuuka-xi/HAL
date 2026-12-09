@@ -64,11 +64,14 @@ func play_sfx(stream: AudioStream, volume := 1.0) -> void:
 
 
 func set_bus_volume(bus_name: StringName, value: float) -> void:
+	_apply_volume(bus_name, value)
+	_save_volumes()
+
+func _apply_volume(bus_name: StringName, value: float) -> void:
 	var bus_index := AudioServer.get_bus_index(bus_name)
 	if bus_index < 0:
 		return
 	AudioServer.set_bus_volume_db(bus_index, linear_to_db(clampf(value, 0.0, 1.0)))
-	_save_volumes()
 
 
 func get_bus_volume(bus_name: StringName) -> float:
@@ -94,16 +97,18 @@ func _create_players() -> void:
 
 func _load_volumes() -> void:
 	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
-	set_bus_volume(&"Master", float(config.get_value("audio", "master", 1.0)))
-	set_bus_volume(MUSIC_BUS, float(config.get_value("audio", "music", 1.0)))
-	set_bus_volume(SFX_BUS, float(config.get_value("audio", "sfx", 1.0)))
+	config.parse(PlayerStorage.read_text(SETTINGS_PATH))
+	_apply_volume(&"Master", float(config.get_value("audio", "master", 1.0)))
+	_apply_volume(MUSIC_BUS, float(config.get_value("audio", "music", 1.0)))
+	_apply_volume(SFX_BUS, float(config.get_value("audio", "sfx", 1.0)))
 
 
 func _save_volumes() -> void:
 	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
+	config.parse(PlayerStorage.read_text(SETTINGS_PATH))
 	config.set_value("audio", "master", get_bus_volume(&"Master"))
 	config.set_value("audio", "music", get_bus_volume(MUSIC_BUS))
 	config.set_value("audio", "sfx", get_bus_volume(SFX_BUS))
-	config.save(SETTINGS_PATH)
+	var error := PlayerStorage.write_text(SETTINGS_PATH, config.encode_to_text())
+	if error != OK:
+		push_warning("音量设置保存失败：%s" % error_string(error))
