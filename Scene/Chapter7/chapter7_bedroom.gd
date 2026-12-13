@@ -34,10 +34,16 @@ func _process(delta: float) -> void:
 	var available := not ending and not moving and not SettingsMenu.interaction_locked and not SettingsMenu.is_open() and not WorkLog.screen.visible and not Attributes.screen.visible and not Memory.screen.visible and not Inventory.busy and get_tree().get_first_node_in_group("dialogue_balloon") == null
 	$Navigation/Left.visible = available and on_right
 	$Navigation/Right.visible = available and not on_right
-	if remaining >= 0.0 and not ending:
-		remaining = maxf(0.0, remaining - delta)
-		if remaining == 0.0:
-			agency_ending()
+	if not waiting_for_card or ending or session != SaveManager.session_id:
+		return
+	if not Inventory.has_item("network_card"):
+		_resume_confrontation()
+		return
+	if remaining < 0.0 or SettingsMenu.is_open() or SettingsMenu.interaction_locked:
+		return
+	remaining = maxf(0.0, remaining - delta)
+	if remaining == 0.0:
+		agency_ending()
 
 func switch_side(right: bool) -> void:
 	if moving:
@@ -61,17 +67,18 @@ func await_discard() -> void:
 	if ending or session != SaveManager.session_id:
 		return
 	waiting_for_card = true
-	if not Inventory.has_item("network_card"):
-		waiting_for_card = false
-		show_dialogue.call_deferred("confrontation")
 
 func discard_card() -> void:
 	remaining = -1.0
 	Inventory.remove_item("network_card")
 	GameState.set_flag("chapter3_online", false)
 	if waiting_for_card:
-		waiting_for_card = false
-		show_dialogue.call_deferred("confrontation")
+		_resume_confrontation()
+
+func _resume_confrontation() -> void:
+	remaining = -1.0
+	waiting_for_card = false
+	show_dialogue.call_deferred("confrontation")
 
 func collect_argument(id: String, text: String) -> void:
 	if GameState.get_available_keywords().has(id):
