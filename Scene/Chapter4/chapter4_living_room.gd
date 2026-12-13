@@ -19,6 +19,7 @@ func _ready() -> void:
 	Attributes.set_navigation(true)
 	GameState.set_flag("inventory_enabled", true)
 	WorkLog.query_completed.connect(_query_completed)
+	GameState.campaign_changed.connect(_refresh_submission)
 	_refresh_submission()
 	$Elliot.visible = not GameState.get_flag("chapter4_elliot_left") and not GameState.get_flag("chapter4_night")
 	$KeyboardTyping.stream.loop = true
@@ -44,7 +45,6 @@ func _query_completed(_keywords: Array) -> void:
 	for id in ["broken_doorbell", "abnormal_smoke", "slug"]:
 		if GameState.get_available_keywords().get(id, false):
 			GameState.set_keyword_read([id], not GameState.get_choice("chapter4_excuse").is_empty())
-	_refresh_submission()
 
 func _refresh_submission() -> void:
 	var enabled := false
@@ -59,7 +59,6 @@ func finish_submission() -> void:
 	for id in ["broken_doorbell", "abnormal_smoke", "slug"]:
 		if GameState.get_available_keywords().get(id, false):
 			GameState.set_keyword_read([id], true)
-	_refresh_submission()
 
 func elliot_leave() -> void:
 	await flow.blink(_hide_elliot)
